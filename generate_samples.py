@@ -1,10 +1,10 @@
 """Generate realistic JUnit XML reports for the CI failure matrix demo."""
 
-from pathlib import Path
 import xml.etree.ElementTree as ElementTree
-
+from pathlib import Path
 
 REPORT_DIR = Path(__file__).resolve().parent / "sample_reports"
+LOGIN_TIMEOUT_MESSAGE = "TimeoutError: login request timed out"
 
 
 def failure(testcase, message, text):
@@ -21,7 +21,7 @@ def error(testcase, message, text):
     error_element.text = text
 
 
-def add_testcase(suite, name, classname="ci.smoke", result="passed"):
+def add_testcase(suite, name, classname="ci.smoke"):
     """Create a testcase and optionally attach an outcome."""
     testcase = ElementTree.SubElement(
         suite,
@@ -64,7 +64,7 @@ def write_robot_report(filename):
         (
             "test_login_timeout",
             "FAIL",
-            "TimeoutError: login request timed out; "
+            LOGIN_TIMEOUT_MESSAGE + "; "
             "timestamp=2026-12-15T13:20:18Z "
             "session_id=4e91ad52-9b11-4eb7-b19a-c62a4dc1fa44",
         ),
@@ -92,9 +92,9 @@ def main():
             {
                 "name": "test_login_timeout",
                 "kind": "error",
-                "message": "TimeoutError: login request timed out",
+                "message": LOGIN_TIMEOUT_MESSAGE,
                 "text": (
-                    "TimeoutError: login request timed out; "
+                    LOGIN_TIMEOUT_MESSAGE + "; "
                     "timestamp=2026-12-15T08:14:22Z "
                     "session_id=550e8400-e29b-41d4-a716-446655440001"
                 ),
@@ -108,9 +108,9 @@ def main():
             {
                 "name": "test_login_timeout",
                 "kind": "error",
-                "message": "TimeoutError: login request timed out",
+                "message": LOGIN_TIMEOUT_MESSAGE,
                 "text": (
-                    "TimeoutError: login request timed out; "
+                    LOGIN_TIMEOUT_MESSAGE + "; "
                     "timestamp=2026-12-15T09:31:45Z "
                     "session_id=7f21b4ae-31aa-4db1-8ac8-a0d7bf9f8c22"
                 ),
@@ -149,9 +149,9 @@ def main():
             {
                 "name": "test_login_timeout",
                 "kind": "error",
-                "message": "TimeoutError: login request timed out",
+                "message": LOGIN_TIMEOUT_MESSAGE,
                 "text": (
-                    "TimeoutError: login request timed out; "
+                    LOGIN_TIMEOUT_MESSAGE + "; "
                     "timestamp=2026-12-15T12:48:10Z "
                     "session_id=d3b07384-d9a0-4e0a-86b5-7a74f19d8abc"
                 ),

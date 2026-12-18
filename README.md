@@ -1,59 +1,64 @@
 # TriageGrid
 
-Stop clicking through dozens of pipeline reports. Get a single Cross-Version Failure Matrix directly in your GitHub Job Summary.
+[![CI](https://github.com/BlackPhoenixr/TriageGrid/actions/workflows/ci.yml/badge.svg)](https://github.com/BlackPhoenixr/TriageGrid/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/BlackPhoenixr/TriageGrid)](LICENSE)
 
-![TriageGrid Failure Matrix](docs/matrix.png)
+**TriageGrid turns JUnit XML and Robot Framework reports into one cross-version failure matrix in your GitHub Job Summary.**
+
+**Problem:** failures are scattered across versions and test reports, making repeated root causes difficult to spot.  
+**Solution:** TriageGrid normalizes and groups failures by test and affected version, then publishes a compact matrix beside your pipeline results.
+
+![TriageGrid sample failure matrix](docs/matrix.png)
 
 ## Supported Formats
 
 - JUnit XML (`<testsuite>` and `<testsuites>`)
 - Robot Framework (`output.xml`)
 
-## Quick Start
+## Usage
+
+Run TriageGrid after your test reports have been produced:
 
 ```yaml
-name: Tests
+name: Test
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
-  test:
+  test-and-report:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Generate failure matrix
-        uses: BlackPhoenixr/TriageGrid@v1.0.0
+        uses: BlackPhoenixr/TriageGrid@v1
         with:
           reports-dir: test-results
+          comment-on-pr: true
 ```
 
 Set `reports-dir` to the directory containing your XML reports; it defaults to `sample_reports`.
 
 ## Inputs
 
-| Name | Required | Default | Description |
-|---|---|---|---|
-| `reports-dir` | No | `sample_reports` | Directory containing XML reports. |
-| `comment-on-pr` | No | `false` | Post or update a pull request comment with the failure matrix when triggered by a `pull_request` event. |
+| Input | Required | Default | Description |
+|---|:---:|---|---|
+| `reports-dir` | No | `sample_reports` | Directory containing JUnit XML or Robot Framework `output.xml` reports. |
+| `comment-on-pr` | No | `false` | Post or update a pull request comment with the failure matrix. |
 
-To enable pull request comments, set `comment-on-pr: true` and grant the job's `GITHUB_TOKEN` the `pull-requests: write` permission:
-
-```yaml
-permissions:
-  pull-requests: write
-
-steps:
-  - uses: BlackPhoenixr/TriageGrid@v1.0.0
-    with:
-      reports-dir: test-results
-      comment-on-pr: true
-```
+Pull request comments require `pull-requests: write`; the matrix is always appended to the GitHub Job Summary.
 
 ## Outputs
 
-| Name | Description |
+| Output | Description |
 |---|---|
-| None declared | The action appends the generated matrix to the GitHub Job Summary. |
+| `matrix_path` | Internal temporary file path for the generated Markdown matrix, exposed to later composite-action steps. It is not declared as a public action output. |
 
 ## License
 
